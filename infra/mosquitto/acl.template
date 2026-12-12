@@ -1,0 +1,9 @@
+# MotorGuard AI Mosquitto ACL template (rendered at startup by generate-passwd.sh)
+# No command or control topics exist in v1. Topics not listed here are denied.
+
+user __MQTT_BACKEND_USER__
+topic read motorguard/v1/#
+
+user __MQTT_DEVICE_USER__
+topic write motorguard/v1/+/telemetry
+topic write motorguard/v1/+/status
