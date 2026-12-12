@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://motorguard.local/contracts/telemetry.schema.json",
+  "title": "MotorGuard Telemetry Payload v1.0",
+  "description": "Advisory-only telemetry payload emitted by MotorGuard AI devices and simulators.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "device_id",
+    "motor_profile_id",
+    "timestamp",
+    "state",
+    "firmware_version",
+    "alarm_state",
+    "measurements"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "device_id": {
+      "type": "string",
+      "pattern": "^MG-DEV-[0-9]{3}$"
+    },
+    "motor_profile_id": {
+      "type": "string",
+      "pattern": "^MG-MOTOR-[0-9]{3}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?Z$"
+    },
+    "state": {
+      "type": "string",
+      "enum": ["running", "stopped", "starting", "tripped", "unknown"]
+    },
+    "firmware_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
+    "alarm_state": {
+      "type": "string",
+      "enum": ["normal", "warning", "critical"]
+    },
+    "measurements": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "temperature_c": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "C" } } }
+          ]
+        },
+        "rpm": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "rpm" } } }
+          ]
+        },
+        "frequency_hz": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "Hz" } } }
+          ]
+        },
+        "voltage_v": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "V" } } }
+          ]
+        },
+        "current_a": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "A" } } }
+          ]
+        },
+        "voltage_v_l1": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "V" } } }
+          ]
+        },
+        "voltage_v_l2": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "V" } } }
+          ]
+        },
+        "voltage_v_l3": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "V" } } }
+          ]
+        },
+        "current_a_l1": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "A" } } }
+          ]
+        },
+        "current_a_l2": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "A" } } }
+          ]
+        },
+        "current_a_l3": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "A" } } }
+          ]
+        },
+        "vibration_rms_g": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "g" } } }
+          ]
+        },
+        "vibration_peak_g": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "g" } } }
+          ]
+        },
+        "vibration_crest_factor": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "" } } }
+          ]
+        },
+        "vibration_kurtosis": {
+          "allOf": [
+            { "$ref": "#/$defs/measurement_reading" },
+            { "properties": { "unit": { "const": "" } } }
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "measurement_reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "status"],
+      "properties": {
+        "value": {
+          "type": ["number", "null"]
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["C", "rpm", "Hz", "V", "A", "g", ""]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ok", "fault", "missing"]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "ok" } },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": { "value": { "type": "number" } }
+          },
+          "else": {
+            "properties": { "value": { "type": "null" } }
+          }
+        }
+      ]
+    }
+  }
+}

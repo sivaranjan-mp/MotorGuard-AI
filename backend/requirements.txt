@@ -1,0 +1,7 @@
+# Pinned Python dependencies for Module 1 (contract schemas & validation tests)
+pydantic==2.14.1
+jsonschema==4.26.0
+types-jsonschema==4.26.0.20261006
+pytest==8.3.3
+ruff==0.17.7
+mypy==2.4.1

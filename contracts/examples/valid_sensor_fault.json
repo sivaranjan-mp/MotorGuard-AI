@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "device_id": "MG-DEV-003",
+  "motor_profile_id": "MG-MOTOR-001",
+  "timestamp": "2026-12-12T09:10:00Z",
+  "state": "unknown",
+  "firmware_version": "1.0.1",
+  "alarm_state": "critical",
+  "measurements": {
+    "temperature_c": { "value": null, "unit": "C", "status": "fault" },
+    "rpm": { "value": null, "unit": "rpm", "status": "missing" },
+    "voltage_v": { "value": 229.1, "unit": "V", "status": "ok" },
+    "current_a": { "value": 3.9, "unit": "A", "status": "ok" }
+  }
+}

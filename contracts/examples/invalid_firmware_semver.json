@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "device_id": "MG-DEV-001",
+  "motor_profile_id": "MG-MOTOR-001",
+  "timestamp": "2026-12-12T09:00:00Z",
+  "state": "running",
+  "firmware_version": "v1.0.0",
+  "alarm_state": "normal",
+  "measurements": {
+    "temperature_c": { "value": 45.0, "unit": "C", "status": "ok" }
+  }
+}

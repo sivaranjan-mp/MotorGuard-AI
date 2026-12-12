@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "device_id": "MG-DEV-001",
+  "motor_profile_id": "MG-MOTOR-001",
+  "timestamp": "2026-12-12T09:00:00Z",
+  "state": "running",
+  "firmware_version": "1.0.0",
+  "alarm_state": "normal",
+  "measurements": {
+    "temperature_c": { "value": 48.5, "unit": "C", "status": "ok" },
+    "rpm": { "value": 1445.0, "unit": "rpm", "status": "ok" },
+    "frequency_hz": { "value": 50.0, "unit": "Hz", "status": "ok" },
+    "voltage_v": { "value": 230.4, "unit": "V", "status": "ok" },
+    "current_a": { "value": 4.2, "unit": "A", "status": "ok" },
+    "vibration_rms_g": { "value": 0.14, "unit": "g", "status": "ok" },
+    "vibration_peak_g": { "value": 0.42, "unit": "g", "status": "ok" },
+    "vibration_crest_factor": { "value": 3.0, "unit": "", "status": "ok" },
+    "vibration_kurtosis": { "value": 3.1, "unit": "", "status": "ok" }
+  }
+}

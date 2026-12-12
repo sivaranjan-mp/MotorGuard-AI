@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "device_id": "MG-DEV-002",
+  "motor_profile_id": "MG-MOTOR-002",
+  "timestamp": "2026-12-12T09:05:12.250Z",
+  "state": "running",
+  "firmware_version": "1.2.0-rc.1+build.42",
+  "alarm_state": "warning",
+  "measurements": {
+    "temperature_c": { "value": 69.2, "unit": "C", "status": "ok" },
+    "rpm": { "value": 1480.0, "unit": "rpm", "status": "ok" },
+    "frequency_hz": { "value": 50.01, "unit": "Hz", "status": "ok" },
+    "voltage_v_l1": { "value": 400.2, "unit": "V", "status": "ok" },
+    "voltage_v_l2": { "value": 399.8, "unit": "V", "status": "ok" },
+    "voltage_v_l3": { "value": 401.1, "unit": "V", "status": "ok" },
+    "current_a_l1": { "value": 11.4, "unit": "A", "status": "ok" },
+    "current_a_l2": { "value": 11.7, "unit": "A", "status": "ok" },
+    "current_a_l3": { "value": 11.3, "unit": "A", "status": "ok" },
+    "vibration_rms_g": { "value": 0.38, "unit": "g", "status": "ok" },
+    "vibration_peak_g": { "value": 1.33, "unit": "g", "status": "ok" },
+    "vibration_crest_factor": { "value": 3.5, "unit": "", "status": "ok" },
+    "vibration_kurtosis": { "value": 3.9, "unit": "", "status": "ok" }
+  }
+}
