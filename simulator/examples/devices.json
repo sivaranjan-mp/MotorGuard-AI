@@ -1,0 +1,16 @@
+[
+  {
+    "device_id": "MG-DEV-001",
+    "motor_profile_id": "MG-MOTOR-001",
+    "scenario": "normal",
+    "firmware_version": "1.0.0",
+    "seed": 42
+  },
+  {
+    "device_id": "MG-DEV-002",
+    "motor_profile_id": "MG-MOTOR-002",
+    "scenario": "phase_loss",
+    "firmware_version": "1.0.0",
+    "seed": 43
+  }
+]

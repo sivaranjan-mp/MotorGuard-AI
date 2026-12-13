@@ -24,6 +24,9 @@ dashboard/dist/
 # PlatformIO / Firmware
 .pio/
 
+# Simulator run output
+simulator/output/
+
 # OS / Editor
 .DS_Store
 Thumbs.db
