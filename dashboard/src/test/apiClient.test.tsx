@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiClientError, MotorGuardApiClient } from "../api/client";
+import { ApiClientError, MotorGuardApiClient, resolveApiBaseUrl } from "../api/client";
 import { connectTelemetryStream, parseSseFrames } from "../api/sse";
 import type { SseTelemetryPayload } from "../types/api";
 
@@ -132,5 +132,19 @@ describe("MotorGuardApiClient and SSE parser", () => {
     expect(received[0]?.measurements.temperature_c?.value).toBe(44.2);
     expect(statuses).toContain("connected");
     controller.close();
+  });
+
+  it("reads runtime API base URL from window.__MOTORGUARD_CONFIG__", () => {
+    const previous = window.__MOTORGUARD_CONFIG__;
+    try {
+      window.__MOTORGUARD_CONFIG__ = { apiBaseUrl: "http://192.168.137.1:8000/" };
+      expect(resolveApiBaseUrl()).toBe("http://192.168.137.1:8000");
+
+      window.__MOTORGUARD_CONFIG__ = { apiBaseUrl: "" };
+      expect(resolveApiBaseUrl()).toBe("");
+      expect(resolveApiBaseUrl("http://override.local/")).toBe("http://override.local");
+    } finally {
+      window.__MOTORGUARD_CONFIG__ = previous;
+    }
   });
 });
