@@ -102,3 +102,53 @@ def test_invalid_signals_raise_value_error(bad_input: object) -> None:
     """Empty, multi-dimensional, or non-finite signals raise ValueError."""
     with pytest.raises(ValueError):
         extract_vibration_features(bad_input)  # type: ignore[arg-type]
+
+
+def test_fft_50hz_sine_peaks_at_50hz_and_band_energies() -> None:
+    """FFT of a 50 Hz sine of amplitude A peaks at 50 Hz and concentrates energy in 0-100 Hz."""
+    from ml.features import (
+        compute_band_energies,
+        compute_dominant_frequency,
+        compute_fft_spectrum,
+    )
+
+    sample_rate_hz = 1000.0
+    duration_s = 1.0
+    amplitude = 1.6
+    t = np.arange(0, int(sample_rate_hz * duration_s), dtype=np.float64) / sample_rate_hz
+    # Add DC offset to verify detrending removes it
+    signal = 0.5 + amplitude * np.sin(2.0 * np.pi * 50.0 * t)
+
+    spec_hann = compute_fft_spectrum(signal, sample_rate_hz, window="hann", detrend=True)
+    dom_freq = compute_dominant_frequency(
+        spec_hann.frequencies_hz, spec_hann.magnitudes, min_freq_hz=1.0
+    )
+    assert dom_freq == pytest.approx(50.0, abs=1e-6)
+    peak_idx = int(np.argmax(spec_hann.magnitudes))
+    assert spec_hann.frequencies_hz[peak_idx] == pytest.approx(50.0, abs=1e-6)
+    assert spec_hann.magnitudes[peak_idx] == pytest.approx(amplitude, rel=1e-2)
+
+    spec_rect = compute_fft_spectrum(signal, sample_rate_hz, window="rect", detrend=True)
+    assert float(np.max(spec_rect.magnitudes)) == pytest.approx(amplitude, rel=1e-6)
+
+    energies = compute_band_energies(
+        spec_rect.frequencies_hz,
+        spec_rect.magnitudes,
+        bands=(("low", 0.0, 100.0), ("mid", 100.0, 500.0)),
+    )
+    assert energies["low"] == pytest.approx(amplitude * amplitude, rel=1e-5)
+    assert energies["mid"] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_temperature_rate_of_change_exact_slope() -> None:
+    """Linear temperature ramp of 0.1 C/s equals exactly 6.0 C/min."""
+    from datetime import UTC, datetime, timedelta
+
+    from ml.features import compute_temperature_rate_of_change
+
+    t0 = datetime(2026, 12, 14, 0, 0, 0, tzinfo=UTC)
+    timestamps = [t0 + timedelta(seconds=i * 10) for i in range(7)]
+    temps = [40.0 + 1.0 * i for i in range(7)]  # 1 C per 10s = 6 C/min
+
+    slope = compute_temperature_rate_of_change(timestamps, temps)
+    assert slope == pytest.approx(6.0, rel=1e-9)

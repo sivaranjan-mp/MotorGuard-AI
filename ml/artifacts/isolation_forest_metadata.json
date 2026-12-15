@@ -1,0 +1,67 @@
+{
+  "model_version": "1.0.0",
+  "algorithm": "IsolationForest",
+  "advisory_only": true,
+  "simulated_data_only": true,
+  "created_at": "2026-12-14T09:02:49Z",
+  "random_state": 42,
+  "n_estimators": 200,
+  "contamination": 0.01,
+  "window_seconds": 10.0,
+  "stride_seconds": 5.0,
+  "feature_names": [
+    "temp_mean",
+    "temp_std",
+    "temp_rate_c_per_min",
+    "rpm_mean",
+    "rpm_std",
+    "freq_mean",
+    "freq_std",
+    "voltage_mean",
+    "voltage_min",
+    "voltage_unbalance_ratio",
+    "current_mean",
+    "current_max",
+    "current_unbalance_ratio",
+    "vib_rms_mean",
+    "vib_rms_max",
+    "vib_peak_max",
+    "vib_crest_mean",
+    "vib_kurtosis_mean"
+  ],
+  "feature_medians": {
+    "temp_mean": 47.27681818181818,
+    "temp_std": 0.10133400740407195,
+    "temp_rate_c_per_min": -0.10636363636363655,
+    "rpm_mean": 1463.681818181818,
+    "rpm_std": 2.0563145159790217,
+    "freq_mean": 50.00077272727273,
+    "freq_std": 0.016568914249279823,
+    "voltage_mean": 315.12999999999994,
+    "voltage_min": 312.47,
+    "voltage_unbalance_ratio": 0.0010986213972870357,
+    "current_mean": 6.833045454545454,
+    "current_max": 7.1450000000000005,
+    "current_unbalance_ratio": 0.0028765738763635255,
+    "vib_rms_mean": 0.12525,
+    "vib_rms_max": 0.128,
+    "vib_peak_max": 0.4094,
+    "vib_crest_mean": 2.9199545454545457,
+    "vib_kurtosis_mean": 2.3147272727272723
+  },
+  "training_data_summary": {
+    "normal_window_count": 268,
+    "devices": [
+      "MG-DEV-001",
+      "MG-DEV-002"
+    ],
+    "start_ts": "2026-12-14T00:00:00Z",
+    "end_ts": "2026-12-14T00:11:15Z"
+  },
+  "thresholds": {
+    "anomaly_score_threshold": 0.5,
+    "clear_score_threshold": 0.42,
+    "calibration_center": 0.0,
+    "calibration_span": 0.15
+  }
+}

@@ -24,7 +24,7 @@ from paho.mqtt.reasoncodes import ReasonCode
 from sqlalchemy import inspect, select
 from sqlalchemy.exc import IntegrityError
 
-from app.db.models import AuditLog, Device, Event, MotorProfile, Telemetry, User
+from app.db.models import AuditLog, DeadLetter, Device, Event, MotorProfile, Telemetry, User
 from app.db.seed import DEMO_THRESHOLD_NOTE, seed_motor_profiles
 from app.db.session import create_db_engine, create_session_factory
 
@@ -36,6 +36,7 @@ EXPECTED_TABLES = {
     "events",
     "users",
     "audit_log",
+    "dead_letter",
 }
 
 pytestmark = [
@@ -244,6 +245,18 @@ def test_seed_and_crud_roundtrip_all_tables() -> None:
             session.commit()
             session.refresh(audit)
             assert session.get(AuditLog, audit.id) is not None
+
+            # 7. dead_letter
+            dl = DeadLetter(
+                topic="motorguard/v1/MG-DEV-999/telemetry",
+                device_id="MG-DEV-999",
+                payload_raw="{bad-json",
+                reason="invalid_json",
+            )
+            session.add(dl)
+            session.commit()
+            session.refresh(dl)
+            assert session.get(DeadLetter, dl.id) is not None
     finally:
         engine.dispose()
 

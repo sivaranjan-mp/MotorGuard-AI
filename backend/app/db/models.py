@@ -68,6 +68,14 @@ class Device(Base):
             "device_id ~ '^MG-DEV-[0-9]{3}$'",
             name="device_id_format",
         ),
+        CheckConstraint(
+            "status IN ('online', 'offline', 'unknown')",
+            name="status",
+        ),
+        CheckConstraint(
+            "alarm_state IN ('normal', 'warning', 'critical')",
+            name="alarm_state",
+        ),
     )
 
     device_id: Mapped[str] = mapped_column(String(32), primary_key=True)
@@ -81,6 +89,18 @@ class Device(Base):
     line: Mapped[str] = mapped_column(String(128), nullable=False)
     machine: Mapped[str] = mapped_column(String(128), nullable=False)
     firmware_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(16),
+        nullable=False,
+        default="unknown",
+        server_default=text("'unknown'"),
+    )
+    alarm_state: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default="normal",
+        server_default=text("'normal'"),
+    )
     last_seen_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         nullable=True,
@@ -116,6 +136,7 @@ class Telemetry(Base):
     state: Mapped[str] = mapped_column(String(32), nullable=False)
     alarm_state: Mapped[str] = mapped_column(String(32), nullable=False)
     measurements: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    anomaly_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     received_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -141,8 +162,76 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,
+        default=True,
         server_default=text("true"),
     )
+    all_devices_access: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default=text("true"),
+    )
+
+    device_permissions: Mapped[list[UserDevicePermission]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+    refresh_tokens: Mapped[list[RefreshToken]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+
+class UserDevicePermission(Base):
+    """Device-level access grant for a restricted user account."""
+
+    __tablename__ = "user_device_permissions"
+
+    user_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    device_id: Mapped[str] = mapped_column(
+        String(32),
+        ForeignKey("devices.device_id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=text("now()"),
+    )
+
+    user: Mapped[User] = relationship(back_populates="device_permissions")
+    device: Mapped[Device] = relationship()
+
+
+class RefreshToken(Base):
+    """Issued JWT refresh token state for rotation and explicit revocation."""
+
+    __tablename__ = "refresh_tokens"
+    __table_args__ = (Index("ix_refresh_tokens_user_id", "user_id"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    jti: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    user_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=text("now()"),
+    )
+
+    user: Mapped[User] = relationship(back_populates="refresh_tokens")
 
 
 class Event(Base):
@@ -159,6 +248,13 @@ class Event(Base):
             name="severity",
         ),
         Index("ix_events_device_id_ts_desc", "device_id", desc("ts")),
+        Index(
+            "uq_events_open_device_code",
+            "device_id",
+            "code",
+            unique=True,
+            postgresql_where=text("cleared_at IS NULL"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
@@ -173,6 +269,10 @@ class Event(Base):
     code: Mapped[str] = mapped_column(String(64), nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    cleared_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
     acknowledged_by: Mapped[int | None] = mapped_column(
         Integer,
         ForeignKey("users.id", ondelete="RESTRICT"),
@@ -212,3 +312,23 @@ class AuditLog(Base):
     action: Mapped[str] = mapped_column(String(64), nullable=False)
     target: Mapped[str] = mapped_column(String(128), nullable=False)
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+
+
+class DeadLetter(Base):
+    """Rejected or malformed MQTT ingestion messages logged for diagnostics."""
+
+    __tablename__ = "dead_letter"
+    __table_args__ = (
+        Index("ix_dead_letter_received_at_desc", desc("received_at")),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=text("now()"),
+    )
+    topic: Mapped[str] = mapped_column(String(255), nullable=False)
+    device_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    payload_raw: Mapped[str] = mapped_column(Text, nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)

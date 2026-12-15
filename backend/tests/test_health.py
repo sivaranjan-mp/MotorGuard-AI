@@ -62,7 +62,10 @@ def test_orm_tables_constraints_and_indexes_match_specification() -> None:
         "telemetry",
         "events",
         "users",
+        "user_device_permissions",
+        "refresh_tokens",
         "audit_log",
+        "dead_letter",
     }
     assert set(Base.metadata.tables.keys()) == expected_tables
 
@@ -80,13 +83,18 @@ def test_orm_tables_constraints_and_indexes_match_specification() -> None:
     assert "ck_motor_profiles_id_format" in mp_checks
     assert "ck_motor_profiles_motor_type" in mp_checks
 
-    # devices FK
+    # devices FK & status/alarm_state checks
     dev_table = Base.metadata.tables["devices"]
     dev_fks = list(dev_table.foreign_keys)
     assert len(dev_fks) == 1
     assert dev_fks[0].column.table.name == "motor_profiles"
     assert dev_fks[0].ondelete == "RESTRICT"
     assert dev_table.c.motor_profile_id.nullable is False
+    dev_checks = {
+        c.name for c in dev_table.constraints if isinstance(c, CheckConstraint)
+    }
+    assert "ck_devices_status" in dev_checks
+    assert "ck_devices_alarm_state" in dev_checks
 
     # telemetry UNIQUE (device_id, ts) and DESC index
     tel_table = Base.metadata.tables["telemetry"]
@@ -112,19 +120,38 @@ def test_orm_tables_constraints_and_indexes_match_specification() -> None:
     assert ev_table.c.reset_by.nullable is True
     ev_indexes = {idx.name: idx for idx in ev_table.indexes}
     assert "ix_events_device_id_ts_desc" in ev_indexes
+    assert "uq_events_open_device_code" in ev_indexes
+    assert ev_table.c.cleared_at.nullable is True
 
     # users unique username & role check
     user_table = Base.metadata.tables["users"]
     assert user_table.c.username.unique is True
+    assert user_table.c.all_devices_access.nullable is False
     user_checks = {
         c.name for c in user_table.constraints if isinstance(c, CheckConstraint)
     }
     assert "ck_users_role" in user_checks
 
+    # user_device_permissions & refresh_tokens
+    udp_table = Base.metadata.tables["user_device_permissions"]
+    udp_fks = {fk.parent.name: fk for fk in udp_table.foreign_keys}
+    assert udp_fks["user_id"].ondelete == "CASCADE"
+    assert udp_fks["device_id"].ondelete == "CASCADE"
+
+    rt_table = Base.metadata.tables["refresh_tokens"]
+    assert rt_table.c.jti.unique is True
+    rt_indexes = {idx.name: idx for idx in rt_table.indexes}
+    assert "ix_refresh_tokens_user_id" in rt_indexes
+
     # audit_log nullable user_id
     audit_table = Base.metadata.tables["audit_log"]
     assert audit_table.c.user_id.nullable is True
     assert isinstance(audit_table.c.details.type, postgresql.JSONB)
+
+    # dead_letter table
+    dl_table = Base.metadata.tables["dead_letter"]
+    dl_indexes = {idx.name: idx for idx in dl_table.indexes}
+    assert "ix_dead_letter_received_at_desc" in dl_indexes
 
 
 def test_demo_seed_profiles_have_placeholder_labels() -> None:

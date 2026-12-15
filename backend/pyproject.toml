@@ -28,3 +28,7 @@ strict = true
 plugins = ["pydantic.mypy"]
 mypy_path = "."
 files = ["app", "tests", "alembic"]
+
+[[tool.mypy.overrides]]
+module = ["joblib", "joblib.*"]
+ignore_missing_imports = true

@@ -23,6 +23,8 @@ dashboard/dist/
 
 # PlatformIO / Firmware
 .pio/
+.pio_core/
+firmware/include/config.h
 
 # Simulator run output
 simulator/output/

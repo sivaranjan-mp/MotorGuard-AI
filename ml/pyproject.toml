@@ -1,0 +1,31 @@
+[project]
+name = "motorguard-ml"
+version = "0.1.0"
+description = "MotorGuard AI feature extraction, anomaly detection training, and evaluation"
+requires-python = ">=3.11,<3.12"
+
+[tool.pytest.ini_options]
+pythonpath = [".."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ml", "simulator", "app"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = ["..", "../backend"]
+files = ["."]
+
+[[tool.mypy.overrides]]
+module = ["scipy.*", "sklearn.*", "joblib", "joblib.*"]
+ignore_missing_imports = true
