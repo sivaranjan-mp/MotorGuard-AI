@@ -29,6 +29,9 @@ firmware/include/config.h
 # Simulator run output
 simulator/output/
 
+# Database backups
+backups/
+
 # OS / Editor
 .DS_Store
 Thumbs.db

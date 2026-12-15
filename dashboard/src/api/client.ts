@@ -119,6 +119,11 @@ export function resolveApiBaseUrl(explicitBaseUrl?: string): string {
   if (explicitBaseUrl !== undefined) {
     return explicitBaseUrl.replace(/\/+$/, "");
   }
+  const runtimeConfig =
+    typeof window !== "undefined" ? window.__MOTORGUARD_CONFIG__ : undefined;
+  if (typeof runtimeConfig?.apiBaseUrl === "string") {
+    return runtimeConfig.apiBaseUrl.replace(/\/+$/, "");
+  }
   const envUrl = import.meta.env.VITE_API_BASE_URL as string | undefined;
   return (envUrl ?? "").replace(/\/+$/, "");
 }

@@ -1,0 +1,26 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+RUN groupadd --gid 10001 motorguard \
+    && useradd --uid 10001 --gid motorguard --create-home --shell /bin/sh motorguard
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY --chown=motorguard:motorguard pyproject.toml alembic.ini ./
+COPY --chown=motorguard:motorguard alembic ./alembic
+COPY --chown=motorguard:motorguard app ./app
+COPY --chown=motorguard:motorguard entrypoint.prod.sh ./entrypoint.prod.sh
+RUN chmod 0755 /app/entrypoint.prod.sh
+
+USER motorguard
+
+EXPOSE 8000
+
+ENTRYPOINT ["/bin/sh", "/app/entrypoint.prod.sh"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
