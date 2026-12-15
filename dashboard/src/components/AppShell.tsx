@@ -21,7 +21,7 @@ export function AppShell() {
     setLoggingOut(true);
     try {
       await logout();
-      navigate("/login", { replace: true });
+      await navigate("/login", { replace: true });
     } finally {
       setLoggingOut(false);
     }

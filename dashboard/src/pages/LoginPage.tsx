@@ -37,7 +37,7 @@ export function LoginPage() {
     setErrorMessage(null);
     try {
       await login(trimmedUser, password);
-      navigate(redirectTo, { replace: true });
+      await navigate(redirectTo, { replace: true });
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
         if (err.status === 429) {

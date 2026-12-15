@@ -58,6 +58,10 @@ services:
       JWT_ACCESS_TOKEN_EXPIRE_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRE_MINUTES:-15}
       JWT_REFRESH_TOKEN_EXPIRE_DAYS: ${JWT_REFRESH_TOKEN_EXPIRE_DAYS:-7}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      ML_ANOMALY_MODEL_PATH: ${ML_ANOMALY_MODEL_PATH:-/ml/artifacts/isolation_forest.joblib}
+      ML_ANOMALY_METADATA_PATH: ${ML_ANOMALY_METADATA_PATH:-/ml/artifacts/isolation_forest_metadata.json}
+    volumes:
+      - ./ml/artifacts:/ml/artifacts:ro
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     depends_on:
